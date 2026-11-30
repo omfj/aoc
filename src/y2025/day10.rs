@@ -1,6 +1,8 @@
 use crate::AdventDay;
 use std::collections::{HashSet, VecDeque};
+#[cfg(feature = "z3")]
 use z3::ast::{Ast, Int};
+#[cfg(feature = "z3")]
 use z3::{Config, Context, Optimize, SatResult};
 
 pub struct Day10 {
@@ -98,6 +100,7 @@ impl AdventDay for Day10 {
         sum.to_string()
     }
 
+    #[cfg(feature = "z3")]
     fn part_two(&self) -> String {
         let mut sum = 0;
 
@@ -150,6 +153,11 @@ impl AdventDay for Day10 {
 
         sum.to_string()
     }
+
+    #[cfg(not(feature = "z3"))]
+    fn part_two(&self) -> String {
+        "unavailable: enable the feature 'z3' to test".to_string()
+    }
 }
 
 #[cfg(test)]
@@ -167,6 +175,7 @@ mod tests {
         assert_eq!(day10.part_one(), "7");
     }
 
+    #[cfg(feature = "z3")]
     #[test]
     fn part_two() {
         let day10 = Day10::new(DATA.to_string());
