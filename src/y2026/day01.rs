@@ -1,10 +1,33 @@
 use itertools::Itertools;
 
 use crate::AdventDay;
-use std::collections::HashMap;
 
 pub struct Day01 {
     input: String,
+}
+
+pub enum Freqvency {
+    Most,
+    Least,
+}
+
+impl Day01 {
+    fn parse_input(&self) -> impl Iterator<Item = u32> + '_ {
+        self.input.lines().map(|line| line.parse::<u32>().unwrap())
+    }
+
+    fn product_of_top_n(&self, n: usize, freqcency: Freqvency) -> u32 {
+        self.parse_input()
+            .counts()
+            .iter()
+            .sorted_by(|a, b| match freqcency {
+                Freqvency::Most => b.1.cmp(a.1),
+                Freqvency::Least => a.1.cmp(b.1),
+            })
+            .take(n)
+            .map(|(k, _)| *k)
+            .product::<u32>()
+    }
 }
 
 impl AdventDay for Day01 {
@@ -13,37 +36,11 @@ impl AdventDay for Day01 {
     }
 
     fn part_one(&self) -> String {
-        let mut counter = HashMap::new();
-        for line in self.input.lines() {
-            let number: i32 = line.parse().unwrap();
-            *counter.entry(number).or_insert(0) += 1;
-        }
-        let three_most_common: Vec<_> = counter
-            .iter()
-            .sorted_by(|a, b| b.1.cmp(a.1))
-            .take(3)
-            .collect();
-
-        let sum: i32 = three_most_common.iter().map(|(num, _)| **num).product();
-
-        sum.to_string()
+        self.product_of_top_n(3, Freqvency::Most).to_string()
     }
 
     fn part_two(&self) -> String {
-        let mut counter = HashMap::new();
-        for line in self.input.lines() {
-            let number: i32 = line.parse().unwrap();
-            *counter.entry(number).or_insert(0) += 1;
-        }
-        let three_most_common: Vec<_> = counter
-            .iter()
-            .sorted_by(|a, b| a.1.cmp(b.1))
-            .take(3)
-            .collect();
-
-        let sum: i32 = three_most_common.iter().map(|(num, _)| **num).product();
-
-        sum.to_string()
+        self.product_of_top_n(3, Freqvency::Least).to_string()
     }
 }
 
