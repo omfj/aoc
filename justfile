@@ -10,6 +10,10 @@ run YEAR DAY:
 test:
     @cargo test --release
 
+# Check project for issues
+check:
+    @cargo fmt --check && cargo clippy
+
 # Fetch the input for a day
 fetch YEAR DAY:
     @cargo run --quiet -- fetch --year {{YEAR}} --day {{DAY}}
