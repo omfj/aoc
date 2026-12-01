@@ -5,7 +5,7 @@ pub mod y2024;
 pub mod y2025;
 pub mod y2026;
 
-pub fn read_input(year: i32, day: i32) -> String {
+pub fn read_input(year: u32, day: u32) -> String {
     std::fs::read_to_string(format!("data/inputs/{}/day{:02}.input.txt", year, day))
         .unwrap_or_else(|_| panic!("Could not read file for year {} day {}", year, day))
 }
@@ -13,7 +13,7 @@ pub fn read_input(year: i32, day: i32) -> String {
 pub struct Runner;
 
 impl Runner {
-    pub fn run(year: i32, day: i32) {
+    pub fn run(year: u32, day: u32) {
         let input = read_input(year, day);
 
         match (year, day) {
@@ -87,7 +87,7 @@ impl Runner {
         }
     }
 
-    pub fn generate(year: i32, day: i32) {
+    pub fn generate(year: u32, day: u32) {
         let day_file = format!("src/y{}/day{:02}.rs", year, day);
         let mod_file = format!("src/y{}/mod.rs", year);
         let lib_file = "src/lib.rs";
@@ -171,7 +171,7 @@ mod tests {{
         println!("Day {:02} setup complete! File created: {}", day, day_file);
     }
 
-    pub fn fetch_input(year: i32, day: i32) {
+    pub fn fetch_input(year: u32, day: u32) {
         let session_token = std::env::var("SESSION_TOKEN")
             .unwrap_or_default()
             .trim()

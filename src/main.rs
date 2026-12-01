@@ -1,5 +1,6 @@
 use aoc::Runner;
 use clap::{Parser, Subcommand};
+use jiff::ZonedDateTime;
 
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
@@ -8,35 +9,26 @@ struct Args {
     command: Commands,
 }
 
+#[derive(Clone, Parser)]
+pub struct Date {
+    #[arg(short, long, default_value_t = ZonedDateTime::now().year() as u32)]
+    pub year: u32,
+
+    #[arg(short, long, default_value_t = ZonedDateTime::now().day() as u32)]
+    pub day: u32,
+}
+
 #[derive(Subcommand, Clone)]
 enum Commands {
     /// Run a day
-    Run {
-        #[arg(short, long)]
-        year: i32,
-
-        #[arg(short, long)]
-        day: i32,
-    },
+    Run(Date),
 
     /// Generates a new day
-    Generate {
-        #[arg(short, long)]
-        year: i32,
-
-        #[arg(short, long)]
-        day: i32,
-    },
+    Generate(Date),
 
     /// Fetch the input for a day
     /// Requires SESSION_TOKEN env variable to be set
-    Fetch {
-        #[arg(short, long)]
-        year: i32,
-
-        #[arg(short, long)]
-        day: i32,
-    },
+    Fetch(Date),
 }
 
 fn main() {
@@ -44,8 +36,8 @@ fn main() {
     let cli = Args::parse();
 
     match cli.command {
-        Commands::Run { year, day } => Runner::run(year, day),
-        Commands::Generate { year, day } => Runner::generate(year, day),
-        Commands::Fetch { year, day } => Runner::fetch_input(year, day),
+        Commands::Run(date) => Runner::run(date.year, date.day),
+        Commands::Generate(date) => Runner::generate(date.year, date.day),
+        Commands::Fetch(date) => Runner::fetch_input(date.year, date.day),
     }
 }

@@ -1,10 +1,14 @@
 # Generate a new day
-generate YEAR DAY:
-    @cargo run --quiet -- generate --year {{YEAR}} --day {{DAY}}
+generate *FLAGS:
+    @cargo run --quiet -- generate {{FLAGS}}
 
 # Run a day
-run YEAR DAY:
-    @cargo run --quiet --release -- run --year {{YEAR}} --day {{DAY}}
+run *FLAGS:
+    @cargo run --quiet --release -- run {{FLAGS}}
+
+# Fetch the input for a day
+fetch *FLAGS:
+    @cargo run --quiet -- fetch {{FLAGS}}
 
 # Run tests
 test:
@@ -14,6 +18,3 @@ test:
 check:
     @cargo fmt --check && cargo clippy
 
-# Fetch the input for a day
-fetch YEAR DAY:
-    @cargo run --quiet -- fetch --year {{YEAR}} --day {{DAY}}
