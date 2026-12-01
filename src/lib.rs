@@ -3,6 +3,7 @@ pub mod y2022;
 pub mod y2023;
 pub mod y2024;
 pub mod y2025;
+pub mod y2026;
 
 pub fn read_input(year: i32, day: i32) -> String {
     std::fs::read_to_string(format!("data/inputs/{}/day{:02}.input.txt", year, day))
@@ -78,6 +79,10 @@ impl Runner {
             (2025, 10) => y2025::day10::Day10::new(input).run(),
             (2025, 11) => y2025::day11::Day11::new(input).run(),
             (2025, 12) => y2025::day12::Day12::new(input).run(),
+
+            // Advent of Code 2026
+            (2026, 1) => y2026::day01::Day01::new(input).run(),
+
             _ => println!("No implementation for year {} day {}", year, day),
         }
     }
