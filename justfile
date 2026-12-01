@@ -11,8 +11,8 @@ fetch *FLAGS:
     @cargo run --quiet -- fetch {{FLAGS}}
 
 # Run tests
-test:
-    @cargo test --release
+test ALL="":
+    @bash test.sh {{ALL}}
 
 # Check project for issues
 check:
