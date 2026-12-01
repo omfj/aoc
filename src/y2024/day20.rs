@@ -79,8 +79,8 @@ fn count_possible_cheats(
 ) -> usize {
     distances
         .iter()
-        .tuple_combinations()
-        .filter(|((&a, &an), (&b, &bn))| {
+        .array_combinations()
+        .filter(|[(&a, &an), (&b, &bn)]| {
             let (ax, ay) = a;
             let (bx, by) = b;
 

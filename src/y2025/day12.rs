@@ -3,11 +3,7 @@ use crate::AdventDay;
 type Shape = [[bool; 3]; 3];
 
 fn count_cells(shape: &Shape) -> usize {
-    shape
-        .iter()
-        .flatten()
-        .filter(|&&cell| cell)
-        .count()
+    shape.iter().flatten().filter(|&&cell| cell).count()
 }
 
 fn rotate_90(tile: &Shape) -> Shape {
@@ -44,10 +40,7 @@ fn get_transformations(tile: &Shape) -> Vec<Shape> {
 fn can_place(grid: &[Vec<bool>], shape: &Shape, x: usize, y: usize) -> bool {
     shape.iter().enumerate().all(|(i, row)| {
         row.iter().enumerate().all(|(j, &cell)| {
-            !cell
-                || (x + j < grid[0].len()
-                    && y + i < grid.len()
-                    && !grid[y + i][x + j])
+            !cell || (x + j < grid[0].len() && y + i < grid.len() && !grid[y + i][x + j])
         })
     })
 }
@@ -91,7 +84,9 @@ fn try_fit(
     false
 }
 
-fn parse_input(s: &str) -> (Vec<Shape>, Vec<((usize, usize), Vec<usize>)>) {
+type Region = ((usize, usize), Vec<usize>);
+
+fn parse_input(s: &str) -> (Vec<Shape>, Vec<Region>) {
     let sections: Vec<&str> = s.split("\n\n").collect();
 
     let shapes = sections[..sections.len() - 1]
@@ -142,20 +137,13 @@ impl AdventDay for Day12 {
             .filter(|((w, h), counts)| {
                 let area = w * h;
                 let total: usize = counts.iter().sum();
-                let cells: usize = counts
-                    .iter()
-                    .enumerate()
-                    .map(|(i, &c)| sizes[i] * c)
-                    .sum();
+                let cells: usize = counts.iter().enumerate().map(|(i, &c)| sizes[i] * c).sum();
 
                 area >= 9 * total
                     || (area >= cells && {
                         let mut grid = vec![vec![false; *w]; *h];
-                        let shaped: Vec<_> = counts
-                            .iter()
-                            .enumerate()
-                            .map(|(i, &c)| (i, c))
-                            .collect();
+                        let shaped: Vec<_> =
+                            counts.iter().enumerate().map(|(i, &c)| (i, c)).collect();
                         try_fit(&mut grid, &transforms, &shaped, 0)
                     })
             })
