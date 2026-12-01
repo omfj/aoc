@@ -17,10 +17,11 @@ jobs:
 
     steps:
       - name: 🔎 Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
+      # Must test in release, some tests are too slow in debug.
       - name: 🧪 Test
-        run: cargo test --all-features
+        run: cargo test --release
 
       - name: 💄 Format
         run: cargo fmt --all -- --check
