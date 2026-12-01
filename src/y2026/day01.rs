@@ -81,7 +81,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore]
     fn part_two() {
         let day01 = Day01::new(DATA.to_string());
         assert_eq!(day01.part_two(), "193050");
