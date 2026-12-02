@@ -5,9 +5,15 @@ pub mod y2024;
 pub mod y2025;
 pub mod y2026;
 
-pub fn read_input(year: u32, day: u32) -> String {
-    std::fs::read_to_string(format!("data/inputs/{}/day{:02}.input.txt", year, day))
-        .unwrap_or_else(|_| panic!("Could not read file for year {} day {}", year, day))
+fn read_input(year: u32, day: u32) -> String {
+    std::fs::read_to_string(format!("data/inputs/{}/day{:02}.input.txt", year, day)).unwrap_or_else(
+        |_| {
+            panic!(
+                "could not read the input file for year {} day {}",
+                year, day
+            )
+        },
+    )
 }
 
 pub struct Runner;
@@ -81,9 +87,15 @@ impl Runner {
             (2025, 12) => y2025::day12::Day12::new(input).run(),
 
             // Advent of Code 2026
-            (2026, 1) => y2026::day01::Day01::new(input).run(),
+            (2026, 1) => {
+                run_part("Part 1", || y2026::day01::part_one(&input));
+                run_part("Part 2", || y2026::day01::part_two(&input));
+            }
 
-            (2026, 2) => y2026::day02::Day02::new(input).run(),
+            (2026, 2) => {
+                run_part("Part 1", || y2026::day02::part_one(&input));
+                run_part("Part 2", || y2026::day02::part_two(&input));
+            }
             _ => println!("No implementation for year {} day {}", year, day),
         }
     }
@@ -94,24 +106,12 @@ impl Runner {
         let lib_file = "src/lib.rs";
 
         let day_template = format!(
-            r##"use crate::AdventDay;
-
-pub struct Day{day:02} {{
-    input: String,
+            r##"pub fn part_one(input: &str) -> String {{
+    todo!()
 }}
 
-impl AdventDay for Day{day:02} {{
-    fn new(input: String) -> Self {{
-        Self {{ input }}
-    }}
-
-    fn part_one(&self) -> String {{
-        todo!()
-    }}
-
-    fn part_two(&self) -> String {{
-        todo!()
-    }}
+pub fn part_two(input: &str) -> String {{
+    "".to_string()
 }}
 
 #[cfg(test)]
@@ -121,16 +121,13 @@ mod tests {{
     const DATA: &str = r#""#;
 
     #[test]
-    fn part_one() {{
-        let day{day:02} = Day{day:02}::new(DATA.to_string());
-        assert_eq!(day{day:02}.part_one(), "");
+    fn part_one_example() {{
+        assert_eq!(part_one(DATA), "");
     }}
 
     #[test]
-    #[ignore]
-    fn part_two() {{
-        let day{day:02} = Day{day:02}::new(DATA.to_string());
-        assert_eq!(day{day:02}.part_two(), "");
+    fn part_two_example() {{
+        assert_eq!(part_two(DATA), "");
     }}
 }}
 "##,
@@ -154,8 +151,7 @@ mod tests {{
         }
 
         let new_match_arm = format!(
-            r#"        ({}, {}) => y{}::day{:02}::Day{:02}::new(input).run(),"#,
-            year, day, year, day, day
+            "        ({year}, {day}) => {{\n            run_part(\"Part 1\", || y{year}::day{day:02}::part_one(&input));\n            run_part(\"Part 2\", || y{year}::day{day:02}::part_two(&input));\n        }},"
         );
 
         let mut lib_content = std::fs::read_to_string(lib_file).expect("Failed to read lib.rs");
@@ -184,30 +180,27 @@ mod tests {{
 
         let url = format!("https://adventofcode.com/{year}/day/{day}/input");
 
-        let cookie_header =
-            reqwest::header::HeaderValue::from_str(&format!("session={}", session_token))
-                .expect("Invalid session cookie");
-        let user_agent_header =
-            reqwest::header::HeaderValue::from_str("aoc (github.com/omfj/aoc)").unwrap();
-
-        let mut headers = reqwest::header::HeaderMap::new();
-        headers.insert(reqwest::header::COOKIE, cookie_header);
-        headers.insert(reqwest::header::USER_AGENT, user_agent_header);
-
-        let client = reqwest::blocking::Client::builder()
-            .default_headers(headers)
-            .redirect(reqwest::redirect::Policy::none())
+        let agent: ureq::Agent = ureq::Agent::config_builder()
+            .max_redirects(0)
+            .http_status_as_error(false)
             .build()
-            .unwrap();
-
-        let response = client.get(&url).send().expect("Failed to send request");
+            .into();
+        let mut response = agent
+            .get(&url)
+            .header("Cookie", format!("session={}", session_token))
+            .header("User-Agent", "aoc (github.com/omfj/aoc)")
+            .call()
+            .expect("Failed to send request");
 
         if !response.status().is_success() {
             eprintln!("Failed to fetch input: HTTP {}", response.status());
             return;
         }
 
-        let input = response.text().expect("Failed to parse text");
+        let input = response
+            .body_mut()
+            .read_to_string()
+            .expect("Failed to parse text");
 
         if input.contains("Puzzle inputs differ by user.") {
             eprintln!("Failed to fetch input: Invalid session token or access denied.");
@@ -235,9 +228,17 @@ pub trait AdventDay {
     }
 }
 
-fn run_part(part: &str, f: impl FnOnce() -> String) {
+/// Run a part of the solution and print the result along with the elapsed time.
+///
+/// A part can return anything that implements `std::fmt::Display`.
+///
+/// If the part is not implemented, it will print a message indicating that.
+fn run_part<T>(part: &str, f: impl FnOnce() -> T)
+where
+    T: std::fmt::Display,
+{
     let start = std::time::Instant::now();
-    let output = f();
+    let output = f().to_string();
     let elapsed = start.elapsed();
 
     if output.is_empty() {

@@ -10,5 +10,5 @@ itertools = "0.15.0"
 jiff = "1.0.3"
 md5 = "0.8.1"
 regex = "1.11.1"
-reqwest = { version = "0.13.5", features = ["blocking"] }
+ureq = "3.5.1"
 z3 = { version = "0.25.0", optional = true }

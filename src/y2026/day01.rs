@@ -1,47 +1,33 @@
 use itertools::Itertools;
 
-use crate::AdventDay;
-
-pub struct Day01 {
-    input: String,
-}
-
 pub enum Freqvency {
     Most,
     Least,
 }
 
-impl Day01 {
-    fn parse_input(&self) -> impl Iterator<Item = u32> + '_ {
-        self.input.lines().map(|line| line.parse::<u32>().unwrap())
-    }
-
-    fn product_of_top_n(&self, n: usize, freqcency: Freqvency) -> u32 {
-        self.parse_input()
-            .counts()
-            .iter()
-            .sorted_by(|a, b| match freqcency {
-                Freqvency::Most => b.1.cmp(a.1),
-                Freqvency::Least => a.1.cmp(b.1),
-            })
-            .take(n)
-            .map(|(k, _)| *k)
-            .product::<u32>()
-    }
+fn parse_input(input: &str) -> impl Iterator<Item = u32> + '_ {
+    input.lines().map(|line| line.parse::<u32>().unwrap())
 }
 
-impl AdventDay for Day01 {
-    fn new(input: String) -> Self {
-        Self { input }
-    }
+fn product_of_top_n(input: &str, n: usize, freqcency: Freqvency) -> u32 {
+    parse_input(input)
+        .counts()
+        .iter()
+        .sorted_by(|a, b| match freqcency {
+            Freqvency::Most => b.1.cmp(a.1),
+            Freqvency::Least => a.1.cmp(b.1),
+        })
+        .take(n)
+        .map(|(k, _)| *k)
+        .product::<u32>()
+}
 
-    fn part_one(&self) -> String {
-        self.product_of_top_n(3, Freqvency::Most).to_string()
-    }
+pub fn part_one(input: &str) -> u32 {
+    product_of_top_n(input, 3, Freqvency::Most)
+}
 
-    fn part_two(&self) -> String {
-        self.product_of_top_n(3, Freqvency::Least).to_string()
-    }
+pub fn part_two(input: &str) -> u32 {
+    product_of_top_n(input, 3, Freqvency::Least)
 }
 
 #[cfg(test)]
@@ -72,14 +58,12 @@ mod tests {
 "#;
 
     #[test]
-    fn part_one() {
-        let day01 = Day01::new(DATA.to_string());
-        assert_eq!(day01.part_one(), "186276");
+    fn part_one_example() {
+        assert_eq!(part_one(DATA), 186276);
     }
 
     #[test]
-    fn part_two() {
-        let day01 = Day01::new(DATA.to_string());
-        assert_eq!(day01.part_two(), "193050");
+    fn part_two_example() {
+        assert_eq!(part_two(DATA), 193050);
     }
 }

@@ -1,9 +1,3 @@
-use crate::AdventDay;
-
-pub struct Day02 {
-    input: String,
-}
-
 #[derive(Debug, Clone, Copy, Ord, PartialOrd, PartialEq, Eq)]
 enum Color {
     Red,
@@ -39,53 +33,40 @@ impl TryFrom<char> for Color {
     }
 }
 
-impl Day02 {
-    fn instructions(&self) -> Vec<Color> {
-        self.input
-            .chars()
-            .take_while(|&c| Color::try_from(c).is_ok())
-            .flat_map(Color::try_from)
-            .collect()
-    }
-
-    fn execute_instructions(&self, instructions: &[Color]) -> usize {
-        let mut score = 0;
-
-        let mut waypoints = PATTERN.iter().cycle();
-        waypoints.next();
-
-        for instr in instructions {
-            for color in waypoints.by_ref() {
-                score += 1;
-                if color == instr {
-                    break;
-                }
-            }
-        }
-
-        score
-    }
+fn instructions(input: &str) -> Vec<Color> {
+    input
+        .chars()
+        .take_while(|&c| Color::try_from(c).is_ok())
+        .flat_map(Color::try_from)
+        .collect()
 }
 
-impl AdventDay for Day02 {
-    fn new(input: String) -> Self {
-        Self { input }
+fn execute_instructions(instructions: &[Color]) -> usize {
+    let mut score = 0;
+
+    let mut waypoints = PATTERN.iter().cycle();
+    waypoints.next();
+
+    for instr in instructions {
+        for color in waypoints.by_ref() {
+            score += 1;
+            if color == instr {
+                break;
+            }
+        }
     }
 
-    fn part_one(&self) -> String {
-        let score = self.execute_instructions(&self.instructions());
+    score
+}
 
-        score.to_string()
-    }
+pub fn part_one(input: &str) -> usize {
+    execute_instructions(&instructions(input))
+}
 
-    fn part_two(&self) -> String {
-        let mut instructions = self.instructions();
-        instructions.sort();
-
-        let score = self.execute_instructions(&instructions);
-
-        score.to_string()
-    }
+pub fn part_two(input: &str) -> usize {
+    let mut instructions = instructions(input);
+    instructions.sort();
+    execute_instructions(&instructions)
 }
 
 #[cfg(test)]
@@ -93,26 +74,24 @@ mod tests {
     use super::*;
 
     #[test]
-    fn part_one() {
-        let cases = [("roygbv", "11"), ("vbgyor", "30"), ("vvvvvv", "35")];
+    fn part_one_example() {
+        let cases = [("roygbv", 11), ("vbgyor", 30), ("vvvvvv", 35)];
 
         for (input_str, expected) in cases {
-            let input = Day02::new(input_str.to_string());
-            assert_eq!(input.part_one(), expected);
+            assert_eq!(part_one(input_str), expected);
         }
     }
 
     #[test]
-    fn part_two() {
+    fn part_two_example() {
         let cases = [
-            ("vrvbvg", "33"),
-            ("groovyyoyo", "55"),
-            ("roygbvroygbvroygbv", "103"),
+            ("vrvbvg", 33),
+            ("groovyyoyo", 55),
+            ("roygbvroygbvroygbv", 103),
         ];
 
         for (input_str, expected) in cases {
-            let input = Day02::new(input_str.to_string());
-            assert_eq!(input.part_two(), expected);
+            assert_eq!(part_two(input_str), expected);
         }
     }
 
