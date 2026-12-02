@@ -83,6 +83,7 @@ impl Runner {
             // Advent of Code 2026
             (2026, 1) => y2026::day01::Day01::new(input).run(),
 
+            (2026, 2) => y2026::day02::Day02::new(input).run(),
             _ => println!("No implementation for year {} day {}", year, day),
         }
     }

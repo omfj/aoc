@@ -2,10 +2,10 @@
 
 case "${1:-}" in
 '')
-    exec cargo test "y$(date +%Y)::"
+    exec cargo test "y$(date +%Y)::" --release
     ;;
 all)
-    exec cargo test
+    exec cargo test --release
     ;;
 *)
     echo "Usage: $0 [all]" >&2
