@@ -1,4 +1,3 @@
-use aoc::Runner;
 use clap::{Parser, Subcommand};
 use jiff::ZonedDateTime;
 
@@ -31,13 +30,15 @@ enum Commands {
     Fetch(Date),
 }
 
-fn main() {
+fn main() -> anyhow::Result<()> {
     dotenvy::dotenv().ok();
     let cli = Args::parse();
 
     match cli.command {
-        Commands::Run(date) => Runner::run(date.year, date.day),
-        Commands::Generate(date) => Runner::generate(date.year, date.day),
-        Commands::Fetch(date) => Runner::fetch_input(date.year, date.day),
-    }
+        Commands::Run(date) => aoc::run(date.year, date.day)?,
+        Commands::Generate(date) => aoc::generate(date.year, date.day)?,
+        Commands::Fetch(date) => aoc::fetch_input(date.year, date.day)?,
+    };
+
+    Ok(())
 }
