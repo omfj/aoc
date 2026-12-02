@@ -153,7 +153,7 @@ mod tests {
     }
 
     let new_match_arm = format!(
-            "        ({year}, {day}) => {{\n            run_part(\"Part 1\", || y{year}::day{day:02}::part_one(&input));\n            run_part(\"Part 2\", || y{year}::day{day:02}::part_two(&input));\n        }},"
+            "        ({year}, {day}) => {{\n            run_part(\"Part 1\", || y{year}::day{day:02}::part_one(&input));\n            run_part(\"Part 2\", || y{year}::day{day:02}::part_two(&input));\n        }}"
         );
 
     let mut lib_content = fs::read_to_string(LIB_RS)?;
