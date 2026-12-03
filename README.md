@@ -13,14 +13,17 @@ data/inputs/<year>/day<day:2>.input.txt # ":2" meaning that 1 - 9 should be padd
 ## How to run
 
 ```
-just run <year> <day>
+just run --year 2025 --day 1
 ```
 
 ## Fetch input
 
 ```
-just fetch <year:> <day>
+just fetch --year 2025 --day 1
 ```
+
+Generate a solution with `just generate --year 2025 --day 1`. The year and day
+default to the current date when omitted.
 
 ## Testing
 

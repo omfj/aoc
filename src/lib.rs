@@ -6,6 +6,7 @@ pub mod y2025;
 pub mod y2026;
 
 use anyhow::Context;
+use colored::Colorize;
 use std::fs;
 
 /// Read the input file for a given year and day.
@@ -21,6 +22,13 @@ fn read_input(year: u32, day: u32) -> anyhow::Result<String> {
 /// Run the solution for a given year and day.
 pub fn run(year: u32, day: u32) -> anyhow::Result<()> {
     let input = read_input(year, day)?;
+
+    println!(
+        "{}",
+        format!("Advent of Code {year} | Day {day:02}")
+            .bold()
+            .cyan()
+    );
 
     match (year, day) {
         // Advent of Code 2015
@@ -138,40 +146,40 @@ mod tests {
 "##;
 
     if std::path::Path::new(&day_file).exists() {
-        anyhow::bail!(
-            "[WARN] Solution file for year {year} day {day:02} already exists: {day_file}"
-        );
+        anyhow::bail!("Solution file for year {year} day {day:02} already exists: {day_file}");
     }
+
+    let mod_entry = format!("pub mod day{day:02};");
+    let mut mod_content = fs::read_to_string(&mod_file).unwrap_or_default();
+    let mut lib_content = fs::read_to_string(LIB_RS)?;
+    let insertion_marker = "        // -- marker --";
+    let pos = lib_content
+        .find(insertion_marker)
+        .context("could not find insertion marker in src/lib.rs")?;
+
+    println!(
+        "{}",
+        format!("Generated {year} | Day {day:02}").bold().cyan()
+    );
 
     fs::create_dir_all(format!("src/y{year}")).context("failed to create year folder")?;
     fs::write(&day_file, day_template).context("failed to write day file")?;
 
-    println!("[CREATED] {day_file}");
+    println!("  {}  {day_file}", "created".green());
 
-    let mod_entry = format!("pub mod day{day:02};");
-    let mut mod_content = fs::read_to_string(&mod_file).unwrap_or_default();
     if !mod_content.contains(&mod_entry) {
         mod_content.push_str(&format!("{mod_entry}\n"));
         fs::write(&mod_file, mod_content).context("could not update mod.rs")?;
-        println!("[UPDATED] {mod_file}");
+        println!("  {}  {mod_file}", "updated".blue());
     }
 
     let new_match_arm = format!(
             "        ({year}, {day}) => {{\n            run_part(\"Part 1\", || y{year}::day{day:02}::part_one(&input));\n            run_part(\"Part 2\", || y{year}::day{day:02}::part_two(&input));\n        }}"
         );
 
-    let mut lib_content = fs::read_to_string(LIB_RS)?;
-    let insertion_marker = "        // -- marker --";
-
-    if let Some(pos) = lib_content.find(insertion_marker) {
-        lib_content.insert_str(pos, &format!("{new_match_arm}\n"));
-        fs::write(LIB_RS, lib_content)?;
-        println!("[UPDATED] {LIB_RS}");
-    } else {
-        eprintln!("[ERROR] Could not find insertion marker in lib.rs!");
-    }
-
-    println!("\nSetup complete!");
+    lib_content.insert_str(pos, &format!("{new_match_arm}\n"));
+    fs::write(LIB_RS, lib_content)?;
+    println!("  {}  {LIB_RS}", "updated".blue());
 
     Ok(())
 }
@@ -182,7 +190,8 @@ const SESSION_TOKEN_ENV: &str = "SESSION_TOKEN";
 
 /// Fetch the input for a given year and day from the Advent of Code website.
 /// Insert the input into the appropriate file in `data/inputs/{year}/day{day}.input.txt`.
-pub fn fetch_input(year: u32, day: u32) -> anyhow::Result<()> {
+pub fn fetch(year: u32, day: u32) -> anyhow::Result<()> {
+    let input_path = format!("data/inputs/{year}/day{day:02}.input.txt");
     let session_token = std::env::var(SESSION_TOKEN_ENV)
         .unwrap_or_default()
         .trim()
@@ -214,14 +223,11 @@ pub fn fetch_input(year: u32, day: u32) -> anyhow::Result<()> {
         anyhow::bail!("Failed to fetch input: Invalid session token or access denied.");
     }
 
-    let input_path = format!("data/inputs/{}/day{:02}.input.txt", year, day);
     fs::create_dir_all(format!("data/inputs/{year}")).context("failed to create inputs folder")?;
     fs::write(&input_path, input).context("failed to write input file")?;
 
-    println!(
-        "Input for year {} day {} saved to {}",
-        year, day, input_path
-    );
+    println!("{}", format!("Fetched {year} | Day {day:02}").bold().cyan());
+    println!("  {}    {input_path}", "saved".green());
 
     Ok(())
 }
@@ -254,8 +260,17 @@ where
     let elapsed = start.elapsed();
 
     if output.is_empty() {
-        println!("{} not implemented", part);
+        println!("  {}  {}", part.bold(), "not implemented".yellow());
     } else {
-        println!("{}: {} ({:?})", part, output, elapsed);
+        let mut lines = output.lines();
+        println!(
+            "  {}  {}  {}",
+            part.bold(),
+            lines.next().unwrap_or_default().green(),
+            format!("({elapsed:?})").dimmed()
+        );
+        for line in lines {
+            println!("          {line}");
+        }
     }
 }

@@ -1,9 +1,15 @@
 use clap::{Parser, Subcommand};
+use colored::Colorize;
 use jiff::ZonedDateTime;
+use std::process::ExitCode;
 
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
 struct Args {
+    /// Disable colored output
+    #[arg(long, global = true)]
+    no_color: bool,
+
     #[command(subcommand)]
     command: Commands,
 }
@@ -30,15 +36,33 @@ enum Commands {
     Fetch(Date),
 }
 
-fn main() -> anyhow::Result<()> {
+fn main() -> ExitCode {
     dotenvy::dotenv().ok();
     let cli = Args::parse();
+    if cli.no_color {
+        colored::control::set_override(false);
+    }
 
-    match cli.command {
-        Commands::Run(date) => aoc::run(date.year, date.day)?,
-        Commands::Generate(date) => aoc::generate(date.year, date.day)?,
-        Commands::Fetch(date) => aoc::fetch_input(date.year, date.day)?,
+    let (action, date, result) = match cli.command {
+        Commands::Run(date) => ("Run", date.clone(), aoc::run(date.year, date.day)),
+        Commands::Generate(date) => ("Generate", date.clone(), aoc::generate(date.year, date.day)),
+        Commands::Fetch(date) => ("Fetch", date.clone(), aoc::fetch(date.year, date.day)),
     };
 
-    Ok(())
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!(
+                "{}",
+                format!("{action} {} | Day {:02}", date.year, date.day)
+                    .bold()
+                    .cyan()
+            );
+            eprintln!("  {}  {error}", "error".bold().red());
+            for cause in error.chain().skip(1) {
+                eprintln!("         {cause}");
+            }
+            ExitCode::FAILURE
+        }
+    }
 }
