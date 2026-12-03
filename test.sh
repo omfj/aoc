@@ -2,7 +2,7 @@
 
 case "${1:-}" in
 '')
-    exec cargo test "y$(date +%Y)::" --release
+    exec cargo test "y$(date +%Y)::day$(date +%d)" --release
     ;;
 all)
     exec cargo test --release
