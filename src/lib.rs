@@ -102,6 +102,10 @@ pub fn run(year: u32, day: u32) -> anyhow::Result<()> {
             run_part("Part 1", || y2026::day03::part_one(&input));
             run_part("Part 2", || y2026::day03::part_two(&input));
         }
+        (2026, 4) => {
+            run_part("Part 1", || y2026::day04::part_one(&input));
+            run_part("Part 2", || y2026::day04::part_two(&input));
+        }
         // -- marker --
         // Marker used to programmatically insert new match arms for new days.
         _ => println!("No implementation for year {year} day {day}"),
