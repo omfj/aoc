@@ -1,3 +1,4 @@
+pub mod utils;
 pub mod y2015;
 pub mod y2022;
 pub mod y2023;
@@ -105,6 +106,10 @@ pub fn run(year: u32, day: u32) -> anyhow::Result<()> {
         (2026, 4) => {
             run_part("Part 1", || y2026::day04::part_one(&input));
             run_part("Part 2", || y2026::day04::part_two(&input));
+        }
+        (2026, 5) => {
+            run_part("Part 1", || y2026::day05::part_one(&input));
+            run_part("Part 2", || y2026::day05::part_two(&input));
         }
         // -- marker --
         // Marker used to programmatically insert new match arms for new days.
