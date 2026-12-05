@@ -154,10 +154,8 @@ pub fn part_one(input: &str) -> u64 {
     for to_press in iter::repeat_n(&buttons, 3).multi_cartesian_product() {
         let mut microwave = Microwave::new();
 
-        for button in to_press {
-            if let Some(button) = button {
-                microwave.press(&button);
-            }
+        for button in to_press.into_iter().flatten() {
+            microwave.press(button);
         }
 
         results.insert(microwave.display());
